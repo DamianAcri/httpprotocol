@@ -61,8 +61,9 @@ requests before any response is read. See [Architecture](docs/ARCHITECTURE.md).
 | Write backpressure | ✅ | deterministic `drain` tests + paused-reader integration |
 | GitHub Actions on Node 22 and 24 | ✅ | `.github/workflows/ci.yml` |
 | Repeatable benchmarks | ✅ | `bench/` and `docs/BENCHMARKING.md` |
-| TLS, HTTP/2 and HTTP/3 | ❌ | deliberately out of scope |
-| `Expect: 100-continue` | ❌ | rejected with 417 |
+| TLS | Not implemented | Intended to be terminated by a reverse proxy or dedicated TLS layer |
+| HTTP/2 and HTTP/3 | Out of scope | They use fundamentally different framing and transport models |
+| `Expect: 100-continue` | Not supported | Explicitly rejected with `417 Expectation Failed` |
 
 This is a focused implementation of a documented HTTP/1.1 surface, not a claim
 of complete RFC conformance.
