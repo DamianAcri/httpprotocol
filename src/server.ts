@@ -32,22 +32,20 @@ function resolvedLimits(overrides: Partial<ServerLimits> | undefined): ServerLim
   return limits;
 }
 
-function connectionTokens(request: ParsedRequestHead): Set<string> {
-  return new Set(
-    getFields(request, "connection").flatMap((field) =>
-      fieldValue(field)
-        .split(",")
-        .map((token) => token.trim().toLowerCase())
-        .filter(Boolean),
-    ),
-  );
-}
-
 function requestWantsKeepAlive(request: ParsedRequestHead, responseLength: number | null): boolean {
-  const tokens = connectionTokens(request);
-  if (tokens.has("close")) return false;
+  let close = false;
+  let explicitKeepAlive = false;
+  for (const field of request.fields) {
+    if (field.normalizedName !== "connection") continue;
+    for (const rawToken of fieldValue(field).split(",")) {
+      const token = rawToken.trim().toLowerCase();
+      if (token === "close") close = true;
+      if (token === "keep-alive") explicitKeepAlive = true;
+    }
+  }
+  if (close) return false;
   if (request.version === "HTTP/1.0") {
-    return tokens.has("keep-alive") && responseLength !== null;
+    return explicitKeepAlive && responseLength !== null;
   }
   return true;
 }
@@ -170,4 +168,3 @@ if (require.main === module) {
     console.log(`HTTP/1.1 TCP server listening on ${host}:${shownPort}`);
   });
 }
-

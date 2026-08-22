@@ -11,7 +11,8 @@
     "test": "npm run build && node --test dist/tests",
     "test:coverage": "npm run build && node --experimental-test-coverage --test dist/tests",
     "bench": "node bench/run.mjs",
-    "bench:smoke": "node bench/run.mjs --smoke"
+    "bench:smoke": "node bench/run.mjs --smoke",
+    "profile": "node bench/profile.mjs"
   },
   "keywords": ["http", "http11", "tcp", "typescript", "protocol", "networking"],
   "author": "Damian Acri <damianacridev@gmail.com>",

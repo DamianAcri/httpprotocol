@@ -4,4 +4,4 @@
 *.json text eol=lf
 *.md text eol=lf
 *.yml text eol=lf
-
+docs/HTTP11_PORTFOLIO_HARDENING_GUIDE.md -text

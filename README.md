@@ -106,6 +106,16 @@ versions, workload, request rate, throughput, p50/p99/max latency, failures and
 sampled peak RSS. The goal is characterisation, not beating Node's production
 HTTP stack. See [Benchmark methodology and results](docs/BENCHMARKING.md).
 
+Development snapshot (`61888fb`, 3 × 3-second samples on the documented laptop):
+
+| Server | GET, 50 connections | GET, 50 × pipeline 10 | Echo 1 KiB, 10 connections |
+|---|---:|---:|---:|
+| custom TCP | 9,068 req/s | 14,911 req/s | 8,713 req/s |
+| `node:http` | 15,407 req/s | 25,011 req/s | 10,396 req/s |
+
+All conditions completed with zero errors/timeouts. These short-run figures
+validate the harness and are not presented as portable capacity claims.
+
 ## Design decisions
 
 - [Parse HTTP syntax as octets](docs/decisions/0001-parse-http-as-octets.md)
