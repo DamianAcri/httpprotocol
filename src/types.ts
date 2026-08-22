@@ -1,40 +1,49 @@
-import * as net from "net";
+export type HttpVersion = "HTTP/1.0" | "HTTP/1.1";
 
-export type TCPConn = {
-    socket: net.Socket;
-    err: Error|null;
-    ended: boolean;
+export interface HeaderField {
+  readonly name: Buffer;
+  readonly value: Buffer;
+  readonly normalizedName: string;
+}
 
-    reader :null|{
-        resolve: (value: Buffer | PromiseLike<Buffer>) => void;
-        reject: (reason: Error) => void;
-    };
+export interface ParsedRequestHead {
+  readonly method: string;
+  readonly target: Buffer;
+  readonly version: HttpVersion;
+  readonly fields: readonly HeaderField[];
+}
 
-};
+export type RequestFraming =
+  | { readonly kind: "none" }
+  | { readonly kind: "content-length"; readonly length: number }
+  | { readonly kind: "chunked" };
 
-export type DynBuf = { 
-    data: Buffer;
-    length: number;
-};
+export interface BodyReader {
+  /** Decoded body length when known before reading, otherwise null. */
+  readonly length: number | null;
+  read(): Promise<Buffer>;
+  discard(): Promise<void>;
+  trailers(): readonly HeaderField[];
+}
 
-// a parsed HTTP request header
-export type HTTPReq = {
-    method: string,
-    uri: Buffer,
-    version: string,
-    headers: Buffer[],
-};
+export interface HttpResponse {
+  readonly status: number;
+  readonly headers?: readonly (readonly [string, string])[];
+  readonly body: BodyReader;
+}
 
-// an HTTP response
-export type HTTPRes = {
-    code: number,
-    headers: Buffer[],
-    body: BodyReader,
-};
+export interface ServerLimits {
+  readonly maxHeaderBytes: number;
+  readonly maxBodyBytes: number;
+  readonly maxChunkExtensionBytes: number;
+  readonly maxTrailerBytes: number;
+  readonly maxBufferedBytes: number;
+  readonly headersTimeoutMs: number;
+  readonly requestTimeoutMs: number;
+  readonly keepAliveTimeoutMs: number;
+}
 
-export type BodyReader = {
-    // the "Content-Length", -1 if unknown.
-    length: number,
-    // read data. returns an empty buffer after EOF.
-    read: () => Promise<Buffer>,
-};
+export interface ServerOptions {
+  readonly limits?: Partial<ServerLimits>;
+  readonly onError?: (error: unknown) => void;
+}

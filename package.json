@@ -1,20 +1,33 @@
 {
-  "name": "httpserver",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "http11-tcp-server",
+  "version": "2.0.0",
+  "description": "A focused HTTP/1.1 origin server built directly on Node.js TCP sockets in TypeScript.",
+  "main": "dist/src/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "ts-node src/index.ts",
-    "build": "tsc"
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "ts-node src/server.ts",
+    "start": "node dist/src/server.js",
+    "test": "npm run build && node --test dist/tests",
+    "test:coverage": "npm run build && node --experimental-test-coverage --test dist/tests",
+    "bench": "node bench/run.mjs",
+    "bench:smoke": "node bench/run.mjs --smoke"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": ["http", "http11", "tcp", "typescript", "protocol", "networking"],
+  "author": "Damian Acri <damianacridev@gmail.com>",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "devDependencies": {
     "@types/node": "^24.5.2",
+    "autocannon": "8.0.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.2"
+  },
+  "overrides": {
+    "diff": "4.0.4",
+    "uuid": "11.1.1"
   },
   "ts-node": {
     "esm": false
