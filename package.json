@@ -8,8 +8,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "dev": "ts-node src/server.ts",
     "start": "node dist/src/server.js",
-    "test": "npm run build && node --test",
-    "test:coverage": "npm run build && node --experimental-test-coverage --test",
+    "test": "npm run build && node scripts/run-tests.mjs",
+    "test:coverage": "npm run build && node scripts/run-tests.mjs --coverage",
     "bench": "node bench/run.mjs",
     "bench:smoke": "node bench/run.mjs --smoke",
     "profile": "node bench/profile.mjs"
