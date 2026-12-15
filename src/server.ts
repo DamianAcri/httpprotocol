@@ -67,6 +67,7 @@ async function serveSocket(
 
   try {
     while (!connection.closed) {
+      responseStarted = false;
       if (!firstRequest && connection.queue.length === 0) {
         const started = await connection.waitForRequestStart(
           Deadline.after(limits.keepAliveTimeoutMs),
@@ -89,7 +90,6 @@ async function serveSocket(
         return;
       }
 
-      responseStarted = false;
       const request = parseRequestHead(rawHead);
       rejectUnsupportedExpectation(request);
       const framing = determineRequestFraming(request, limits);

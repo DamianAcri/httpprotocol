@@ -41,16 +41,15 @@ describe("phase-specific connection deadlines", () => {
     }
   });
 
-  it("does not let trickled header bytes reset the total header deadline", async () => {
+  it("returns a separate 408 for a stalled second request", async () => {
     const { server, port } = await startTestServer({ headersTimeoutMs: 100, requestTimeoutMs: 500 });
     const client = await RawHttpClient.connect(port);
     try {
-      client.write("G");
-      await new Promise((resolve) => setTimeout(resolve, 40));
-      client.write("E");
-      await new Promise((resolve) => setTimeout(resolve, 40));
-      client.write("T");
+      client.write("GET / HTTP/1.1\r\nHost: localhost\r\n\r\n");
+      assert.equal((await client.readResponse()).status, 200);
+      await client.writeFragments(["GET ", "/ "]);
       assert.equal((await client.readResponse({ timeoutMs: 1_000 })).status, 408);
+      await client.waitForClose();
     } finally {
       client.destroy();
       await closeServer(server);

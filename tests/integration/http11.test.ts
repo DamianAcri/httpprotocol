@@ -93,6 +93,8 @@ describe("HTTP/1.1 raw-socket integration", () => {
       client.write("OPTIONS * HTTP/1.1\r\nHost: x\r\n\r\n");
       const response = await client.readResponse();
       assert.equal(response.status, 204);
+      assert.equal(response.headers.has("content-length"), false);
+      assert.equal(response.headers.has("transfer-encoding"), false);
       assert.match(response.headers.get("allow")?.[0] ?? "", /OPTIONS/);
     });
   });

@@ -1,4 +1,5 @@
 import type { Socket } from "node:net";
+import { memoryBody } from "./body";
 import { HttpError } from "./errors";
 import type { HttpResponse, HttpVersion } from "./types";
 
@@ -67,8 +68,8 @@ function responseHead(
   }
   fields.push(...supplied.map(([name, value]) => [name, value] as [string, string]));
 
-  const chunked = response.body.length === null && version === "HTTP/1.1";
-  if (response.body.length !== null) fields.push(["Content-Length", String(response.body.length)]);
+  const chunked = response.status !== 204 && response.body.length === null && version === "HTTP/1.1";
+  if (response.status !== 204 && response.body.length !== null) fields.push(["Content-Length", String(response.body.length)]);
   else if (chunked) fields.push(["Transfer-Encoding", "chunked"]);
   if (!keepAlive) fields.push(["Connection", "close"]);
   else if (version === "HTTP/1.0") fields.push(["Connection", "keep-alive"]);
@@ -108,23 +109,10 @@ export async function writeResponse(
 }
 
 export function errorResponse(error: HttpError): HttpResponse {
-  const message = Buffer.from(`${error.status} ${STATUS_TEXT.get(error.status) ?? "Error"}\n`);
   return {
     status: error.status,
     headers: [["Content-Type", "text/plain; charset=utf-8"]],
-    body: {
-      length: message.length,
-      read: (() => {
-        let sent = false;
-        return async () => {
-          if (sent) return Buffer.alloc(0);
-          sent = true;
-          return message;
-        };
-      })(),
-      discard: async () => {},
-      trailers: () => [],
-    },
+    body: memoryBody(`${error.status} ${STATUS_TEXT.get(error.status) ?? "Error"}\n`),
   };
 }
 

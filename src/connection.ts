@@ -157,7 +157,7 @@ export class TcpConnection {
   }
 
   public end(): void {
-    if (!this.socket.destroyed) this.socket.end();
+    if (!this.socket.destroyed) this.socket.destroySoon();
   }
 
   public destroy(error?: Error): void {
@@ -169,8 +169,9 @@ export class TcpConnection {
     if (this.ended) return false;
     if (this.pending !== null) throw new Error("Concurrent socket reads are not allowed");
 
+    const timeoutMs = deadline.remaining();
+    if (timeoutMs === 0) throw timeoutError();
     const data = await new Promise<Buffer | null>((resolve, reject) => {
-      const timeoutMs = deadline.remaining();
       const timer = setTimeout(() => {
         if (this.pending?.timer !== timer) return;
         this.pending = null;

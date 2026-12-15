@@ -84,6 +84,7 @@ async function measure(server, workload) {
         p99LatencyMs: result.latency.p99,
         maxLatencyMs: result.latency.max,
         errors: result.errors,
+        non2xx: result.non2xx,
         timeouts: result.timeouts,
       });
     }
@@ -105,6 +106,7 @@ async function measure(server, workload) {
     medianP99LatencyMs: median(samples.map((sample) => sample.p99LatencyMs)),
     maxLatencyMs: Math.max(...samples.map((sample) => sample.maxLatencyMs)),
     errors: samples.reduce((sum, sample) => sum + sample.errors, 0),
+    non2xx: samples.reduce((sum, sample) => sum + sample.non2xx, 0),
     timeouts: samples.reduce((sum, sample) => sum + sample.timeouts, 0),
     peakRssBytes: peakRss,
     samples,
@@ -113,7 +115,7 @@ async function measure(server, workload) {
 
 const metadata = {
   generatedAt: new Date().toISOString(),
-  commit: execFileSync("git", ["rev-parse", "--short", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
+  commit: execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim(),
   cpu: os.cpus()[0]?.model ?? "unknown",
   logicalCpus: os.cpus().length,
   platform: `${os.platform()} ${os.release()} ${os.arch()}`,

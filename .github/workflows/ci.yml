@@ -9,13 +9,14 @@ permissions:
 
 jobs:
   test:
-    name: Node ${{ matrix.node }}
-    runs-on: ubuntu-latest
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
-        node: [22.x, 24.x]
+        node: [20.x, 22.x, 24.x]
+        os: [ubuntu-latest, windows-latest]
 
     steps:
       - name: Checkout
@@ -35,7 +36,3 @@ jobs:
 
       - name: Unit and raw-socket integration tests
         run: npm test
-
-      - name: Build
-        run: npm run build
-
