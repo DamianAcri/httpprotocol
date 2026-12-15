@@ -1,84 +1,75 @@
-# Benchmark methodology
+# Profiling and benchmarking
 
-The benchmark is intended to characterise this educational implementation, not
-to claim superiority over Node's production HTTP stack.
+## What the CPU profile changed
 
-## Design
+Under pipelined GET load, the original connection handler built a filtered
+array and a set of tokens to interpret the `Connection` header. The benchmark
+requests omitted that header. The handler still paid the allocation cost for
+every request.
 
-- Pinned `autocannon` development dependency.
-- The custom server and equivalent `node:http` baseline run in separate child
-  processes on loopback.
-- Both expose `/`, `/echo` and `/bytes/:length` with equivalent payloads.
-- Every condition has a discarded one-second warm-up.
-- A publication run uses five measured ten-second samples per condition.
-- The report records commit, CPU, logical cores, OS, Node/tool versions,
-  duration, connections, pipeline depth, req/s, throughput, p50/p99/max latency,
-  errors, timeouts and sampled peak RSS.
-- Median request rate and latency are reported with min/max request-rate spread.
+In the original ten-second profile, `connectionTokens` accounted for 407 CPU
+self samples. Removing the set alone left 395. Scanning the request fields
+directly also removed the filtered array. The replacement function then
+accounted for 88 self samples under the same workload. Those counts describe
+time attributed to one function in the sampled profiles. The table below
+measures end-to-end throughput separately.
+[Implementation change](https://github.com/DamianAcri/http11-tcp-server/commit/52495f1e86a08d55e09d078a913e6ec6d57706e8)
 
-Raw timestamped JSON is generated under the ignored `bench/results/` directory.
-The scheduled GitHub workflow runs a smoke sample and uploads its JSON as an
-artifact; benchmark numbers are not a pull-request pass/fail gate because hosted
-runner performance is noisy.
+To collect a fresh ten-second CPU and heap profile, build the server and run
+`npm run profile`. The script uses 50 connections with pipeline depth 10 and
+writes the profiles under `profiles/`.
 
-## Workloads
+## Benchmark design
 
-| Workload | Connections | Pipeline | Payload |
-|---|---:|---:|---:|
-| GET single | 1 | 1 | small root response |
-| GET persistent | 50 | 1 | small root response |
-| GET pipelined | 50 | 10 | small root response |
-| POST echo | 10 | 1 | 1 KiB |
+The custom server and the `node:http` reference serve the same response payloads
+on loopback. The harness runs one server at a time in a child process. The
+parent generates traffic with autocannon. All latency figures include that
+local client and the OS. For echo, the custom server mirrors the known body
+length and the reference streams the body using Node's default response framing.
 
-## Local results
+For each server and workload the harness discards a one-second warm-up, then
+collects five ten-second samples. Request rates are medians of the five sample
+averages. The reported p99 is the median of the five sample p99 values. Peak RSS
+is the largest server-process reading taken at 25 ms intervals over the whole
+condition. Both processes share the same host, and the custom server runs first
+in each pair. The results describe this machine, runtime and workload.
 
-Development validation snapshot for commit `61888fb`, captured on 22 August
-2026 with Node v20.18.0 and autocannon 8.0.0 on Windows 10.0.26200 x64, a 13th
-Gen Intel Core i5-13420H (12 logical CPUs). Each row is the median of three
-three-second samples after a discarded warm-up. This deliberately shorter run
-validates the harness; final publication measurements should retain the default
-five ten-second samples.
+## Measured results
 
-| Server | Workload | Conn. | Pipe | req/s median (min–max) | p50 | p99 | Errors | Peak RSS |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| custom TCP | GET single | 1 | 1 | 5,338 (5,067–7,961) | 0 ms | 0 ms | 0 | 71.3 MiB |
-| `node:http` | GET single | 1 | 1 | 7,157 (6,350–9,049) | 0 ms | 0 ms | 0 | 46.4 MiB |
-| custom TCP | GET persistent | 50 | 1 | 9,068 (9,049–13,380) | 5 ms | 8 ms | 0 | 77.7 MiB |
-| `node:http` | GET persistent | 50 | 1 | 15,407 (14,641–15,851) | 3 ms | 6 ms | 0 | 49.5 MiB |
-| custom TCP | GET pipelined | 50 | 10 | 14,911 (14,292–21,223) | 27 ms | 175 ms | 0 | 82.5 MiB |
-| `node:http` | GET pipelined | 50 | 10 | 25,011 (23,640–25,208) | 17 ms | 96 ms | 0 | 64.1 MiB |
-| custom TCP | POST echo 1 KiB | 10 | 1 | 8,713 (8,017–12,820) | 1 ms | 2 ms | 0 | 77.8 MiB |
-| `node:http` | POST echo 1 KiB | 10 | 1 | 10,396 (10,276–13,993) | 0 ms | 1 ms | 0 | 47.8 MiB |
+Measured on 2026-12-15 at commit `41d6d6f` with Node v20.18.0, autocannon 8.0.0,
+Windows x64 (build 10.0.26300) and an Intel Core i5-13420H with 12 logical CPUs.
+All 40 measured samples completed with zero transport errors, timeouts and non-2xx
+responses. Request rates are rounded to the nearest request per second.
+[Raw JSON with all samples](benchmarks/41d6d6f.json)
 
-The baseline is faster and uses less sampled peak RSS in this snapshot, which is
-the expected result for Node's mature production stack. The wide spread in some
-three-second custom-server samples is also why these are labelled development
-validation rather than stable capacity figures.
+| Server | Workload | Connections | Pipeline depth | Median req/s (min–max) | p99 (ms) | Peak RSS (MiB) |
+|---|---|---:|---:|---:|---:|---:|
+| Custom TCP | GET / (single) | 1 | 1 | 8,056 (6,946–10,373) | 0 | 81.7 |
+| `node:http` | GET / (single) | 1 | 1 | 12,652 (12,051–14,334) | 0 | 54.2 |
+| Custom TCP | GET / | 50 | 1 | 4,554 (4,117–5,080) | 44 | 87.6 |
+| `node:http` | GET / | 50 | 1 | 6,966 (6,710–7,160) | 28 | 66.5 |
+| Custom TCP | GET / (pipelined) | 50 | 10 | 5,679 (5,398–7,197) | 125 | 87.2 |
+| `node:http` | GET / (pipelined) | 50 | 10 | 10,056 (9,538–10,459) | 258 | 83.2 |
+| Custom TCP | POST /echo (1 KiB) | 10 | 1 | 3,924 (3,531–4,748) | 11 | 83.6 |
+| `node:http` | POST /echo (1 KiB) | 10 | 1 | 4,115 (3,921–4,722) | 11 | 56.2 |
 
-## Profiling
+The two servers were closest on the 1 KiB echo workload. At ten connections,
+the custom server handled 3,924 req/s and the reference handled 4,115 req/s.
+Both recorded an 11 ms median p99. For pipelined GETs, the gap in request rate
+was larger, and the reference recorded a higher p99.
 
-Node's built-in profilers can be used without changing server code:
+## Reproduce the run
 
-```bash
-node --cpu-prof --cpu-prof-dir=profiles dist/src/server.js
-node --heap-prof --heap-prof-dir=profiles dist/src/server.js
+Check out the code revision recorded in the JSON report and use the recorded
+Node version. Run the following in the repository root with `BENCH_RUNS` and
+`BENCH_DURATION` unset.
+
+```sh
+npm ci
+npm run build
+npm run bench
 ```
 
-`npm run profile` automates a ten-second 50-connection, pipeline-depth-10 load,
-captures both profiles under the ignored `profiles/` directory and prints the
-application frames with the most self samples.
-
-The receive queue already uses read/write offsets and compacts only when new
-capacity is required. Any further optimisation should follow profile →
-hypothesis → change → identical re-measurement.
-
-The first captured CPU profile identified repeated `Connection` token-set
-construction as the second-largest application self-sample site under pipelined
-GET load, despite the requests containing no `Connection` field. The server now
-uses a no-allocation fast path when that field is absent; this change was made
-only after the profile exposed the cost and is checked by repeating the same
-profile workload. The original `connectionTokens` site had 407 self samples;
-removing only the Set was inconclusive at 395. After removing the intermediate
-filtered array as well, the replacement `requestWantsKeepAlive` site had 88 self
-samples. Counts are profile observations rather than a throughput claim; the raw
-profiles remain local, ignored artifacts.
+The harness writes the timestamped report and `latest.json` to `bench/results/`.
+The scheduled GitHub job runs the shorter smoke workload and uploads its JSON
+as a workflow artifact. [Benchmark harness](../bench/README.md)

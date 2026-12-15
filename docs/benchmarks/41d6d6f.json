@@ -1,0 +1,584 @@
+{
+  "metadata": {
+    "generatedAt": "2026-12-15T22:06:04.780Z",
+    "commit": "41d6d6f9bee2f6dd8663bfeff04ddf51f03b8dc3",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13420H",
+    "logicalCpus": 12,
+    "platform": "win32 10.0.26300 x64",
+    "node": "v20.18.0",
+    "autocannon": "8.0.0",
+    "mode": "measured",
+    "runs": 5,
+    "durationSeconds": 10
+  },
+  "results": [
+    {
+      "server": "custom",
+      "workload": "GET / (single)",
+      "connections": 1,
+      "pipelining": 1,
+      "runs": 5,
+      "durationSeconds": 10,
+      "medianRequestsPerSecond": 8055.6,
+      "minRequestsPerSecond": 6946.2,
+      "maxRequestsPerSecond": 10373,
+      "medianThroughputBytesPerSecond": 1095449.61,
+      "medianP50LatencyMs": 0,
+      "medianP99LatencyMs": 0,
+      "maxLatencyMs": 18,
+      "errors": 0,
+      "non2xx": 0,
+      "timeouts": 0,
+      "peakRssBytes": 85700608,
+      "samples": [
+        {
+          "requestsPerSecond": 10373,
+          "throughputBytesPerSecond": 1410713.6,
+          "p50LatencyMs": 0,
+          "p99LatencyMs": 0,
+          "maxLatencyMs": 14,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 7609.8,
+          "throughputBytesPerSecond": 1035033.6,
+          "p50LatencyMs": 0,
+          "p99LatencyMs": 0,
+          "maxLatencyMs": 12,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 6946.2,
+          "throughputBytesPerSecond": 944563.2,
+          "p50LatencyMs": 0,
+          "p99LatencyMs": 0,
+          "maxLatencyMs": 18,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 8243.6,
+          "throughputBytesPerSecond": 1121049.61,
+          "p50LatencyMs": 0,
+          "p99LatencyMs": 0,
+          "maxLatencyMs": 6,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 8055.6,
+          "throughputBytesPerSecond": 1095449.61,
+          "p50LatencyMs": 0,
+          "p99LatencyMs": 0,
+          "maxLatencyMs": 4,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        }
+      ]
+    },
+    {
+      "server": "node:http",
+      "workload": "GET / (single)",
+      "connections": 1,
+      "pipelining": 1,
+      "runs": 5,
+      "durationSeconds": 10,
+      "medianRequestsPerSecond": 12652,
+      "minRequestsPerSecond": 12051,
+      "maxRequestsPerSecond": 14334.2,
+      "medianThroughputBytesPerSecond": 2442035.21,
+      "medianP50LatencyMs": 0,
+      "medianP99LatencyMs": 0,
+      "maxLatencyMs": 20,
+      "errors": 0,
+      "non2xx": 0,
+      "timeouts": 0,
+      "peakRssBytes": 56868864,
+      "samples": [
+        {
+          "requestsPerSecond": 12652,
+          "throughputBytesPerSecond": 2442035.21,
+          "p50LatencyMs": 0,
+          "p99LatencyMs": 0,
+          "maxLatencyMs": 4,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 12130.4,
+          "throughputBytesPerSecond": 2341017.6,
+          "p50LatencyMs": 0,
+          "p99LatencyMs": 0,
+          "maxLatencyMs": 2,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 12875,
+          "throughputBytesPerSecond": 2485248,
+          "p50LatencyMs": 0,
+          "p99LatencyMs": 0,
+          "maxLatencyMs": 14,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 14334.2,
+          "throughputBytesPerSecond": 2766284.8,
+          "p50LatencyMs": 0,
+          "p99LatencyMs": 0,
+          "maxLatencyMs": 5,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 12051,
+          "throughputBytesPerSecond": 2325606.4,
+          "p50LatencyMs": 0,
+          "p99LatencyMs": 0,
+          "maxLatencyMs": 20,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        }
+      ]
+    },
+    {
+      "server": "custom",
+      "workload": "GET /",
+      "connections": 50,
+      "pipelining": 1,
+      "runs": 5,
+      "durationSeconds": 10,
+      "medianRequestsPerSecond": 4554.1,
+      "minRequestsPerSecond": 4117.19,
+      "maxRequestsPerSecond": 5079.7,
+      "medianThroughputBytesPerSecond": 619392,
+      "medianP50LatencyMs": 9,
+      "medianP99LatencyMs": 44,
+      "maxLatencyMs": 103,
+      "errors": 0,
+      "non2xx": 0,
+      "timeouts": 0,
+      "peakRssBytes": 91889664,
+      "samples": [
+        {
+          "requestsPerSecond": 5079.7,
+          "throughputBytesPerSecond": 690624,
+          "p50LatencyMs": 7,
+          "p99LatencyMs": 44,
+          "maxLatencyMs": 80,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 4117.19,
+          "throughputBytesPerSecond": 559906.91,
+          "p50LatencyMs": 9,
+          "p99LatencyMs": 51,
+          "maxLatencyMs": 86,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 4554.1,
+          "throughputBytesPerSecond": 619392,
+          "p50LatencyMs": 9,
+          "p99LatencyMs": 39,
+          "maxLatencyMs": 67,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 4570.37,
+          "throughputBytesPerSecond": 621498.19,
+          "p50LatencyMs": 8,
+          "p99LatencyMs": 40,
+          "maxLatencyMs": 68,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 4206.28,
+          "throughputBytesPerSecond": 571950.55,
+          "p50LatencyMs": 9,
+          "p99LatencyMs": 50,
+          "maxLatencyMs": 103,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        }
+      ]
+    },
+    {
+      "server": "node:http",
+      "workload": "GET /",
+      "connections": 50,
+      "pipelining": 1,
+      "runs": 5,
+      "durationSeconds": 10,
+      "medianRequestsPerSecond": 6965.6,
+      "minRequestsPerSecond": 6710.37,
+      "maxRequestsPerSecond": 7159.82,
+      "medianThroughputBytesPerSecond": 1344204.8,
+      "medianP50LatencyMs": 6,
+      "medianP99LatencyMs": 28,
+      "maxLatencyMs": 74,
+      "errors": 0,
+      "non2xx": 0,
+      "timeouts": 0,
+      "peakRssBytes": 69681152,
+      "samples": [
+        {
+          "requestsPerSecond": 7142.2,
+          "throughputBytesPerSecond": 1378508.8,
+          "p50LatencyMs": 6,
+          "p99LatencyMs": 28,
+          "maxLatencyMs": 56,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 6710.37,
+          "throughputBytesPerSecond": 1295034.19,
+          "p50LatencyMs": 6,
+          "p99LatencyMs": 31,
+          "maxLatencyMs": 63,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 7159.82,
+          "throughputBytesPerSecond": 1381701.82,
+          "p50LatencyMs": 6,
+          "p99LatencyMs": 27,
+          "maxLatencyMs": 60,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 6789.64,
+          "throughputBytesPerSecond": 1310114.91,
+          "p50LatencyMs": 6,
+          "p99LatencyMs": 28,
+          "maxLatencyMs": 74,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 6965.6,
+          "throughputBytesPerSecond": 1344204.8,
+          "p50LatencyMs": 7,
+          "p99LatencyMs": 25,
+          "maxLatencyMs": 50,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        }
+      ]
+    },
+    {
+      "server": "custom",
+      "workload": "GET / (pipelined)",
+      "connections": 50,
+      "pipelining": 10,
+      "runs": 5,
+      "durationSeconds": 10,
+      "medianRequestsPerSecond": 5678.73,
+      "minRequestsPerSecond": 5397.64,
+      "maxRequestsPerSecond": 7197.2,
+      "medianThroughputBytesPerSecond": 772212.37,
+      "medianP50LatencyMs": 87,
+      "medianP99LatencyMs": 125,
+      "maxLatencyMs": 972,
+      "errors": 0,
+      "non2xx": 0,
+      "timeouts": 0,
+      "peakRssBytes": 91475968,
+      "samples": [
+        {
+          "requestsPerSecond": 7197.2,
+          "throughputBytesPerSecond": 978688,
+          "p50LatencyMs": 79,
+          "p99LatencyMs": 146,
+          "maxLatencyMs": 625,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 5807.82,
+          "throughputBytesPerSecond": 789713.46,
+          "p50LatencyMs": 85,
+          "p99LatencyMs": 114,
+          "maxLatencyMs": 800,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 5425.64,
+          "throughputBytesPerSecond": 737861.82,
+          "p50LatencyMs": 91,
+          "p99LatencyMs": 130,
+          "maxLatencyMs": 821,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 5678.73,
+          "throughputBytesPerSecond": 772212.37,
+          "p50LatencyMs": 87,
+          "p99LatencyMs": 125,
+          "maxLatencyMs": 812,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 5397.64,
+          "throughputBytesPerSecond": 733998.55,
+          "p50LatencyMs": 89,
+          "p99LatencyMs": 123,
+          "maxLatencyMs": 972,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        }
+      ]
+    },
+    {
+      "server": "node:http",
+      "workload": "GET / (pipelined)",
+      "connections": 50,
+      "pipelining": 10,
+      "runs": 5,
+      "durationSeconds": 10,
+      "medianRequestsPerSecond": 10055.64,
+      "minRequestsPerSecond": 9537.6,
+      "maxRequestsPerSecond": 10459,
+      "medianThroughputBytesPerSecond": 1940433.46,
+      "medianP50LatencyMs": 47,
+      "medianP99LatencyMs": 258,
+      "maxLatencyMs": 563,
+      "errors": 0,
+      "non2xx": 0,
+      "timeouts": 0,
+      "peakRssBytes": 87195648,
+      "samples": [
+        {
+          "requestsPerSecond": 10459,
+          "throughputBytesPerSecond": 2018457.6,
+          "p50LatencyMs": 44,
+          "p99LatencyMs": 252,
+          "maxLatencyMs": 481,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 10309.46,
+          "throughputBytesPerSecond": 1989632,
+          "p50LatencyMs": 44,
+          "p99LatencyMs": 268,
+          "maxLatencyMs": 461,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 10055.64,
+          "throughputBytesPerSecond": 1940433.46,
+          "p50LatencyMs": 47,
+          "p99LatencyMs": 258,
+          "maxLatencyMs": 563,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 9537.6,
+          "throughputBytesPerSecond": 1840896,
+          "p50LatencyMs": 48,
+          "p99LatencyMs": 270,
+          "maxLatencyMs": 513,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 9836.8,
+          "throughputBytesPerSecond": 1898393.6,
+          "p50LatencyMs": 47,
+          "p99LatencyMs": 253,
+          "maxLatencyMs": 481,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        }
+      ]
+    },
+    {
+      "server": "custom",
+      "workload": "POST /echo (1 KiB)",
+      "connections": 10,
+      "pipelining": 1,
+      "runs": 5,
+      "durationSeconds": 10,
+      "medianRequestsPerSecond": 3924.1,
+      "minRequestsPerSecond": 3531.28,
+      "maxRequestsPerSecond": 4748.2,
+      "medianThroughputBytesPerSecond": 4441804.8,
+      "medianP50LatencyMs": 1,
+      "medianP99LatencyMs": 11,
+      "maxLatencyMs": 40,
+      "errors": 0,
+      "non2xx": 0,
+      "timeouts": 0,
+      "peakRssBytes": 87678976,
+      "samples": [
+        {
+          "requestsPerSecond": 4748.2,
+          "throughputBytesPerSecond": 5375488,
+          "p50LatencyMs": 1,
+          "p99LatencyMs": 11,
+          "maxLatencyMs": 27,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 3678.37,
+          "throughputBytesPerSecond": 4163118.55,
+          "p50LatencyMs": 2,
+          "p99LatencyMs": 13,
+          "maxLatencyMs": 40,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 4323.19,
+          "throughputBytesPerSecond": 4892672,
+          "p50LatencyMs": 1,
+          "p99LatencyMs": 9,
+          "maxLatencyMs": 21,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 3924.1,
+          "throughputBytesPerSecond": 4441804.8,
+          "p50LatencyMs": 1,
+          "p99LatencyMs": 11,
+          "maxLatencyMs": 22,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 3531.28,
+          "throughputBytesPerSecond": 3997044.37,
+          "p50LatencyMs": 2,
+          "p99LatencyMs": 14,
+          "maxLatencyMs": 32,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        }
+      ]
+    },
+    {
+      "server": "node:http",
+      "workload": "POST /echo (1 KiB)",
+      "connections": 10,
+      "pipelining": 1,
+      "runs": 5,
+      "durationSeconds": 10,
+      "medianRequestsPerSecond": 4114.55,
+      "minRequestsPerSecond": 3921.37,
+      "maxRequestsPerSecond": 4722,
+      "medianThroughputBytesPerSecond": 4965282.91,
+      "medianP50LatencyMs": 1,
+      "medianP99LatencyMs": 11,
+      "maxLatencyMs": 38,
+      "errors": 0,
+      "non2xx": 0,
+      "timeouts": 0,
+      "peakRssBytes": 58888192,
+      "samples": [
+        {
+          "requestsPerSecond": 4722,
+          "throughputBytesPerSecond": 5699174.4,
+          "p50LatencyMs": 1,
+          "p99LatencyMs": 10,
+          "maxLatencyMs": 30,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 4003.1,
+          "throughputBytesPerSecond": 4831138.91,
+          "p50LatencyMs": 1,
+          "p99LatencyMs": 12,
+          "maxLatencyMs": 38,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 4114.55,
+          "throughputBytesPerSecond": 4965282.91,
+          "p50LatencyMs": 1,
+          "p99LatencyMs": 11,
+          "maxLatencyMs": 25,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 3921.37,
+          "throughputBytesPerSecond": 4732928,
+          "p50LatencyMs": 2,
+          "p99LatencyMs": 13,
+          "maxLatencyMs": 32,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        },
+        {
+          "requestsPerSecond": 4376.64,
+          "throughputBytesPerSecond": 5281792,
+          "p50LatencyMs": 1,
+          "p99LatencyMs": 10,
+          "maxLatencyMs": 29,
+          "errors": 0,
+          "non2xx": 0,
+          "timeouts": 0
+        }
+      ]
+    }
+  ]
+}

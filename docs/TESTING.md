@@ -1,16 +1,15 @@
 # Testing strategy
 
-The suite has three layers:
+The suite exercises the server at three levels.
 
-1. Pure unit tests for the byte queue, request parser and framing decision.
+1. Unit tests for the byte queue, request parser, framing decision and header deadline.
 2. Incremental state-machine tests for chunked decoding and deterministic tests
    for write backpressure.
 3. Raw `net.Socket` integration tests against a real ephemeral server.
 
-The integration layer does not claim to force TCP packets. It deliberately
-fragments application writes and proves the parser is independent of receive
-buffer boundaries, consistent with TCP's ordered byte-stream abstraction in
-[RFC 9293 Section 2.2](https://www.rfc-editor.org/rfc/rfc9293#section-2.2).
+The integration tests split application writes at chosen byte offsets. TCP can
+combine or split those writes on receipt. The tests check that each write pattern
+produces the same HTTP response. [RFC 9293 Section 2.2](https://www.rfc-editor.org/rfc/rfc9293#section-2.2)
 
 ## Covered cases
 
@@ -19,14 +18,20 @@ buffer boundaries, consistent with TCP's ordered byte-stream abstraction in
 - Request split at every byte and a full request/body written byte-by-byte.
 - Header delimiter, field, chunk-size, CR/LF and chunk-data boundaries.
 - Bytes from a body and the following pipelined request in one TCP write.
-- Two and ten requests sent without waiting for responses; order is asserted.
+- Response order for two and ten requests sent before reading any responses.
 - Identical, conflicting, malformed, overflowing and oversized Content-Length.
 - Transfer-Encoding conflicts, ordering and unsupported codings.
 - Chunk extensions, trailers, malformed sizes and incomplete bodies.
 - Exact resource-limit boundaries and one-byte-over failures.
-- Total header/request deadlines, trickle input and idle keep-alive closure.
+- Expired header budget on a fragmented read, stalled request bodies, idle
+  keep-alive closure and a separate 408 on the second request.
 - `write() === false`, `drain`, premature close and a paused real client.
 
-Run everything with `npm test`; CI repeats typecheck, tests and build on Node 22
-and Node 24.
+The [deadline test](../tests/unit/deadline.test.ts) advances a controlled clock
+to the header deadline as a fragment arrives. It checks that the reader reports
+408 before requesting another fragment. The [socket tests](../tests/integration/timeouts.test.ts)
+check the response and closure using real timers.
+
+Run `npm test` to compile the project and execute the compiled suite.
+CI runs the type checker and suite on Node 20, 22 and 24 on Windows and Linux.
 
