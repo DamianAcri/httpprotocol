@@ -2,9 +2,10 @@
 
 [![CI](https://github.com/DamianAcri/http11-tcp-server/actions/workflows/ci.yml/badge.svg)](https://github.com/DamianAcri/http11-tcp-server/actions/workflows/ci.yml)
 
-A TypeScript HTTP/1.1 origin server built directly on TCP sockets with `node:net`.
-It finds message boundaries across socket reads, streams fixed-length and chunked bodies, and
-preserves response order when several requests share a connection.
+I built an HTTP/1.1 server in TypeScript using TCP sockets (`node:net`).
+I wanted to see how a server figures out where one request ends and the
+next one starts. One read from a socket might contain half a header or
+several requests at once.
 
 ## Try it
 
@@ -34,12 +35,35 @@ hello
 The response writer reads from the request body as it sends each piece back.
 Set `HOST` and `PORT` to change the listener. Run `npm test` to build and run the suite.
 
-## Inside the implementation
+## What happens when a request arrives in pieces?
 
-- **Where does a request end?** The parser must handle the same bytes across different socket reads. One test splits a request at every possible byte boundary and checks the response for each split. [Fragmentation tests](tests/integration/fragmentation.test.ts)
-- **Which bytes belong to the next request?** Before routing, the server selects one body reader. That reader consumes exactly the declared length or reads through the final chunk and trailers before the connection is reused. [Framing decision](docs/decisions/0003-reject-ambiguous-framing.md)
-- **Where did CPU time go?** A profile of pipelined GETs showed the server allocating temporary collections to inspect a header those requests did not carry. A single pass through the fields removed those allocations. The benchmark compares the resulting server with `node:http` on four loopback workloads. [Profiles and benchmark results](docs/BENCHMARKING.md)
+HTTP uses two bytes, `\r\n`, to end a line. The reader used to get this wrong
+when a line was exactly at its size limit. With a four-byte limit, the reader accepted
+`abcd\r\n` in one go but rejected `abcd\r` followed by `\n`. It counted the
+first byte of the line ending as part of the text.
+
+The [reader](src/connection.ts) now waits for the next byte in that case.
+The [unit tests](tests/unit/connection.test.ts) feed it the same bytes split
+at every position. The [integration tests](tests/integration/fragmentation.test.ts)
+send requests over real TCP connections, where the OS can combine writes.
+
+Once the server has read the headers, it [chooses how to read the body](src/framing.ts).
+For example, the echo request above has a `Content-Length` of five. Any bytes
+after `hello` stay in the queue for the next request.
+
+## How fast is it?
+
+I compared the server with `node:http` on the same machine. In the 1 KiB echo
+test with ten connections, mine handled a median of 3,924 requests per
+second and Node handled 4,115. The gap was larger for GET requests, especially when
+clients sent several requests before waiting for a response.
+
+[Measurements and CPU profiles](docs/BENCHMARKING.md) · [Run the tests](docs/TESTING.md)
 
 ## Scope
 
-The server handles fixed-length and chunked bodies, persistent connections, ordered pipelining and write backpressure. TLS termination, HTTP/2, HTTP/3 and proxying are outside the scope of this implementation. The architecture guide lists supported request forms, limits and deliberate protocol choices. [Architecture and protocol support](docs/ARCHITECTURE.md) · [Testing](docs/TESTING.md) · [Framing and resource policy](docs/SECURITY.md)
+The server streams fixed-length and chunked bodies, sends responses in
+request order and pauses writes when a client falls behind. It serves
+HTTP directly over TCP. It doesn't handle TLS, HTTP/2, HTTP/3 or proxying.
+
+[Architecture and limits](docs/ARCHITECTURE.md) · [Request parsing rules](docs/SECURITY.md)

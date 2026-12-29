@@ -145,7 +145,11 @@ export class TcpConnection {
         this.queue.consume(2);
         return line;
       }
-      if (this.queue.length > maxLineBytes) {
+      // A trailing CR may be the first byte of a split CRLF delimiter.
+      const bytes = this.queue.view();
+      const pendingCR = bytes[bytes.length - 1] === 0x0d;
+      const contentLength = pendingCR ? bytes.length - 1 : bytes.length;
+      if (contentLength > maxLineBytes) {
         throw new HttpError(400, "Protocol line exceeds the configured limit");
       }
       const received = await this.readMore(

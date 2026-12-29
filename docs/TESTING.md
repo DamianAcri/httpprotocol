@@ -11,6 +11,11 @@ The integration tests split application writes at chosen byte offsets. TCP can
 combine or split those writes on receipt. The tests check that each write pattern
 produces the same HTTP response. [RFC 9293 Section 2.2](https://www.rfc-editor.org/rfc/rfc9293#section-2.2)
 
+The [connection tests](../tests/unit/connection.test.ts) control the bytes
+the reader receives on each read. They split a line at its exact length limit
+between CR and LF, check that the next line is still readable and exercise
+every split of a request head followed by a body.
+
 ## Covered cases
 
 - Basic GET, HEAD, OPTIONS, 404 and fixed-length echo.
